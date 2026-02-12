@@ -7,7 +7,9 @@
   position: fixed;
   right: 0;
   top: 0;
-  width: 630px;
+  width: 630px; /* Начальная ширина, может быть изменена */
+  min-width: 400px;
+  max-width: 90vw;
   height: 100vh;
   background: #ffffff;
   box-shadow: -2px 0 12px rgba(0, 0, 0, 0.15);
@@ -21,6 +23,56 @@
 
 #word-analysis-panel.open {
   transform: translateX(0);
+}
+
+/* Resize handle - разделитель для изменения размера */
+.panel-resize-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  background: transparent;
+  z-index: 100;
+  transition: background 0.2s;
+}
+
+.panel-resize-handle:hover {
+  background: rgba(255, 204, 0, 0.3);
+}
+
+.panel-resize-handle.active {
+  background: rgba(255, 204, 0, 0.5);
+}
+
+.panel-resize-handle::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 40px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 1px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.panel-resize-handle:hover::before,
+.panel-resize-handle.active::before {
+  opacity: 1;
+}
+
+/* Класс для body при изменении размера (отключает выделение текста) */
+body.panel-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+
+body.panel-resizing * {
+  cursor: col-resize !important;
 }
 
 /* Заголовок панели */

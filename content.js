@@ -101,13 +101,83 @@ function waitForTable() {
   });
 }
 
+// Инициализация изменения размера панели
+function initPanelResize() {
+  const panel = document.getElementById('word-analysis-panel');
+  const resizeHandle = document.getElementById('panel-resize-handle');
+  
+  if (!panel || !resizeHandle) return;
+  
+  let isResizing = false;
+  let startX = 0;
+  let startWidth = 0;
+  
+  const MIN_WIDTH = 400;
+  const MAX_WIDTH = window.innerWidth * 0.9;
+  
+  resizeHandle.addEventListener('mousedown', (e) => {
+    isResizing = true;
+    startX = e.clientX;
+    startWidth = panel.offsetWidth;
+    
+    // Добавить класс для визуального фидбека
+    document.body.classList.add('panel-resizing');
+    resizeHandle.classList.add('active');
+    
+    e.preventDefault();
+  });
+  
+  document.addEventListener('mousemove', (e) => {
+    if (!isResizing) return;
+    
+    // Вычисляем новую ширину (движение влево увеличивает ширину)
+    const deltaX = startX - e.clientX;
+    let newWidth = startWidth + deltaX;
+    
+    // Ограничиваем ширину
+    newWidth = Math.max(MIN_WIDTH, Math.min(newWidth, MAX_WIDTH));
+    
+    // Применяем новую ширину
+    panel.style.width = newWidth + 'px';
+  });
+  
+  document.addEventListener('mouseup', () => {
+    if (isResizing) {
+      isResizing = false;
+      document.body.classList.remove('panel-resizing');
+      resizeHandle.classList.remove('active');
+      
+      // Сохранить ширину в localStorage
+      localStorage.setItem('panel-width', panel.offsetWidth);
+    }
+  });
+  
+  // Обработка изменения размера окна
+  window.addEventListener('resize', () => {
+    const maxWidth = window.innerWidth * 0.9;
+    if (panel.offsetWidth > maxWidth) {
+      panel.style.width = maxWidth + 'px';
+      localStorage.setItem('panel-width', maxWidth);
+    }
+  });
+}
+
 // Инъекция боковой панели
 function injectPanel() {
   console.log('📦 Инъекция панели...');
   
   const panel = document.createElement('div');
   panel.id = 'word-analysis-panel';
+  
+  // Загрузить сохраненную ширину
+  const savedWidth = localStorage.getItem('panel-width');
+  if (savedWidth) {
+    panel.style.width = savedWidth + 'px';
+  }
+  
   panel.innerHTML = `
+    <div id="panel-resize-handle" class="panel-resize-handle" title="Перетащите для изменения ширины"></div>
+    
     <div class="panel-header">
       <h3>📊 Частотный анализ</h3>
       <button id="close-panel">✕</button>
@@ -196,6 +266,9 @@ function injectPanel() {
   toggleButton.textContent = '📊 Анализ';
   toggleButton.title = 'Открыть частотный анализ слов';
   document.body.appendChild(toggleButton);
+  
+  // Инициализировать изменение размера
+  initPanelResize();
   
   console.log('✅ Панель добавлена в DOM');
 }
