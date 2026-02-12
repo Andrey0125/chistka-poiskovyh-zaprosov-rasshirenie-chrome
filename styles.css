@@ -1,0 +1,735 @@
+/**
+ * Стили для боковой панели анализа запросов
+ */
+
+/* Боковая панель */
+#word-analysis-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 630px;
+  height: 100vh;
+  background: #ffffff;
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.15);
+  z-index: 99999;
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+}
+
+#word-analysis-panel.open {
+  transform: translateX(0);
+}
+
+/* Заголовок панели */
+.panel-header {
+  position: sticky;
+  top: 0;
+  background: #ffcc00;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+#close-panel {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #333;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+#close-panel:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* Табы навигации */
+.panel-tabs {
+  display: flex;
+  gap: 0;
+  background: #f5f5f5;
+  border-bottom: 2px solid #e0e0e0;
+  padding: 0 20px;
+}
+
+.panel-tab {
+  background: transparent;
+  border: none;
+  padding: 14px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  position: relative;
+  top: 2px;
+}
+
+.panel-tab:hover {
+  color: #333;
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.panel-tab.active {
+  color: #333;
+  border-bottom-color: #ffcc00;
+}
+
+/* Контент панели */
+.panel-content {
+  padding: 20px;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* Кнопка открытия панели */
+#toggle-analysis-panel {
+  position: fixed;
+  right: 20px;
+  top: 100px;
+  background: #ffcc00;
+  color: #333;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 99998;
+  transition: all 0.2s;
+}
+
+#toggle-analysis-panel:hover {
+  background: #ffd633;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+body.panel-open #toggle-analysis-panel {
+  display: none;
+}
+
+/* Таблица частотности слов */
+#word-frequency-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#word-frequency-table thead {
+  background: #f5f5f5;
+}
+
+#word-frequency-table th {
+  padding: 12px 10px;
+  text-align: left;
+  font-weight: 600;
+  color: #666;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+#word-frequency-table tbody tr {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.15s;
+}
+
+#word-frequency-table tbody tr:hover {
+  background: #fafafa;
+}
+
+#word-frequency-table td {
+  padding: 12px 10px;
+  color: #333;
+}
+
+.word-cell {
+  font-weight: 500;
+  color: #0066cc;
+  cursor: pointer;
+}
+
+.word-cell:hover {
+  text-decoration: underline;
+}
+
+/* Кнопка "Показать запросы" */
+.btn-view-queries {
+  background: transparent;
+  border: 1px solid #ddd;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn-view-queries:hover {
+  background: #f0f0f0;
+  border-color: #999;
+}
+
+/* Подсветка строк в основной таблице */
+.highlighted-by-word {
+  background: #fff3cd !important;
+  border-left: 4px solid #ffc107 !important;
+  transition: all 0.2s;
+}
+
+/* Оверлей для затемнения фона */
+#panel-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 99997;
+  display: none;
+  transition: opacity 0.3s;
+}
+
+body.panel-open #panel-overlay {
+  display: block;
+}
+
+/* Сдвиг основной таблицы при открытой панели (опционально) */
+body.panel-open .b-page {
+  margin-right: 630px;
+  transition: margin 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Скроллбар для панели */
+#word-analysis-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+#word-analysis-panel::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+#word-analysis-panel::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 4px;
+}
+
+#word-analysis-panel::-webkit-scrollbar-thumb:hover {
+  background: #999;
+}
+
+/* Секция информации */
+.section-info {
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #666;
+}
+
+/* Фильтр слов */
+.word-filter {
+  margin-bottom: 16px;
+}
+
+.filter-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+#word-filter-input {
+  width: 100%;
+  padding: 10px 16px;
+  padding-right: 40px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+#word-filter-input:focus {
+  outline: none;
+  border-color: #ffcc00;
+}
+
+#word-filter-input::placeholder {
+  color: #999;
+}
+
+.btn-clear-filter {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #999;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.btn-clear-filter:hover {
+  background: #f0f0f0;
+  color: #333;
+}
+
+.filter-count {
+  font-size: 12px;
+  color: #0066cc;
+  font-weight: 600;
+  margin-top: 8px;
+  display: none;
+}
+
+/* Подсветка найденного текста */
+.highlight-match {
+  background: #ffeb3b;
+  color: #333;
+  font-weight: 600;
+  padding: 2px 0;
+  border-radius: 2px;
+}
+
+/* Заголовок секции запросов */
+.queries-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.queries-header h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.highlight-word {
+  color: #0066cc;
+  font-weight: 700;
+}
+
+.exact-match-badge {
+  display: inline-block;
+  background: #0066cc;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+/* Кнопки */
+.btn-back {
+  background: #f0f0f0;
+  border: 1px solid #ddd;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-back:hover {
+  background: #e0e0e0;
+  border-color: #999;
+}
+
+.btn-primary {
+  background: #0066cc;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #0052a3;
+}
+
+.btn-primary:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn-secondary {
+  background: #fff;
+  color: #d32f2f;
+  border: 1px solid #d32f2f;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #d32f2f;
+  color: white;
+}
+
+/* Статистика по слову */
+.word-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 18px;
+  color: #333;
+  font-weight: 700;
+}
+
+/* Действия с запросами */
+.queries-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+
+/* Таблица запросов */
+#queries-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#queries-table thead {
+  background: #f5f5f5;
+}
+
+#queries-table th {
+  padding: 12px 10px;
+  text-align: left;
+  font-weight: 600;
+  color: #666;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+#queries-table tbody tr {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.15s;
+}
+
+#queries-table tbody tr:hover {
+  background: #fafafa;
+}
+
+#queries-table td {
+  padding: 12px 10px;
+  color: #333;
+  font-size: 13px;
+}
+
+.query-text {
+  font-weight: 500;
+}
+
+/* Уведомления */
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 670px;
+  background: #333;
+  color: white;
+  padding: 16px 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 100000;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.3s;
+}
+
+.notification.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Стоп-лист */
+.stoplist-add {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+#stoplist-input {
+  flex: 1;
+  padding: 10px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+#stoplist-input:focus {
+  outline: none;
+  border-color: #ffcc00;
+}
+
+.stoplist-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.stoplist-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-copy {
+  background: #fff;
+  color: #0066cc;
+  border: 1px solid #0066cc;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-copy:hover {
+  background: #0066cc;
+  color: white;
+}
+
+.btn-clear-stoplist {
+  background: #fff;
+  color: #d32f2f;
+  border: 1px solid #d32f2f;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-clear-stoplist:hover {
+  background: #d32f2f;
+  color: white;
+}
+
+#stoplist-container {
+  margin-top: 20px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+  font-size: 14px;
+  font-style: italic;
+}
+
+#stoplist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stoplist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.stoplist-item:hover {
+  background: #fafafa;
+  border-color: #ccc;
+}
+
+.stoplist-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stoplist-word {
+  font-weight: 500;
+  color: #333;
+  font-size: 14px;
+}
+
+.clickable-stopword {
+  cursor: pointer;
+  color: #0066cc;
+  transition: all 0.2s;
+}
+
+.clickable-stopword:hover {
+  color: #0052a3;
+  text-decoration: underline;
+}
+
+.btn-exact-match {
+  background: transparent;
+  border: 1px solid #999;
+  color: #999;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  line-height: 1;
+  min-width: 32px;
+}
+
+.btn-exact-match:hover {
+  background: #f0f0f0;
+  border-color: #666;
+  color: #666;
+}
+
+.btn-exact-match.active {
+  background: #0066cc;
+  border-color: #0066cc;
+  color: white;
+}
+
+.btn-exact-match.active:hover {
+  background: #0052a3;
+  border-color: #0052a3;
+}
+
+.btn-remove-stopword {
+  background: transparent;
+  border: none;
+  color: #d32f2f;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.btn-remove-stopword:hover {
+  background: #ffebee;
+  color: #b71c1c;
+}
+
+/* Адаптивность */
+@media (max-width: 1600px) {
+  #word-analysis-panel {
+    width: 540px;
+  }
+  
+  body.panel-open .b-page {
+    margin-right: 540px;
+  }
+  
+  .notification {
+    right: 580px;
+  }
+}
+
+@media (max-width: 1400px) {
+  #word-analysis-panel {
+    width: 480px;
+  }
+  
+  body.panel-open .b-page {
+    margin-right: 0;
+  }
+  
+  .notification {
+    right: 20px;
+  }
+}

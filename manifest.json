@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Анализ запросов Яндекс.Директ",
+  "version": "0.1.0",
+  "description": "Частотный анализ слов в поисковых запросах с массовым добавлением в минус-фразы",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "*://direct.yandex.ru/*",
+    "*://direct.yandex.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://direct.yandex.ru/*",
+        "*://direct.yandex.com/*"
+      ],
+      "js": [
+        "utils/storage.js",
+        "utils/parser.js",
+        "utils/frequency.js",
+        "content.js"
+      ],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "Анализ запросов"
+  }
+}

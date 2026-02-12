@@ -1,0 +1,17 @@
+# Системные файлы
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Временные файлы
+*.log
+*.tmp
+
+# Архивы для релиза
+*.zip
+*.crx
